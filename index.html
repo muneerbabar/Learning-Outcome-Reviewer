@@ -95,6 +95,7 @@ header p.by{margin-top:6px}.by a{color:var(--accent);overflow-wrap:anywhere}
 
 <section id="p-ev" hidden><div id="evid"></div></section>
 <section id="p-ref" hidden><div id="refs"></div></section>
+<p class="mute" id="vcw" hidden>Visits to this page: <strong id="vc">...</strong></p>
 <p class="mute">This is an advisory aid. The rule check reads wording only: it cannot judge clinical accuracy, assessment alignment or suitability for the year of study. A curriculum committee makes the final decision. It is not an MDC, MQA or ABET product. Verify wording against the current official documents.</p>
 </div>
 <script>
@@ -354,4 +355,8 @@ function start(d){if(!d||!d.v)return;d.v.forEach((v,i)=>{$(IDS[i]).value=v;if(ID
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 if(!window.claude){downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}};}
 if(window.claude?.use){claude.use('sample').then(s=>{sample=s;if(s&&$('aiBox')){$('aiBox').hidden=false;$('aiGo').onclick=ai;}});claude.use('downloads').then(d=>{downloads=d;if(d&&rows.length)$('csv').hidden=false;});}
+
+(function(){if(location.hostname!=='muneerbabar.github.io')return;const w=$('vcw'),c=$('vc');let cached=null;try{cached=sessionStorage.getItem('lorVisits');}catch(e){}
+if(cached){c.textContent=cached;w.hidden=false;return;}
+fetch('https://abacus.jasoncameron.dev/hit/muneerbabar.github.io/learning-outcome-reviewer').then(r=>r.json()).then(j=>{if(typeof j.value!=='number')return;const t=j.value.toLocaleString('en');c.textContent=t;w.hidden=false;try{sessionStorage.setItem('lorVisits',t);}catch(e){}}).catch(()=>{});})();
 </script></body></html>
