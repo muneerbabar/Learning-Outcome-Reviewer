@@ -270,7 +270,12 @@ const object=r.body.replace(/^.*?\b(?:understand\w*|know\w*(?: of| how to)?|appr
 const verbs=r.type==='PLO'?'[Apply / Evaluate / Design / Deliver]':'[Explain / Apply / Analyse]';
 const vague=r.findings.some(f=>f.crit==='Observable and measurable verb'||f.crit==='Contains an observable action verb'||f.crit.startsWith('Written from'));
 const tail=r.codes.length?' ('+r.codes.join(', ')+')':(r.framework==='dental'&&r.type!=='SLO'?' ([level code])':'');
-return '<div class="sugg"><strong>Template to adapt (not a finished outcome):</strong><br>'+esc(vague?verbs+' '+(object||'[content]')+' [context or condition]'+tail:'[one action verb] [specific content] [context or condition]'+tail)+'</div>';}
+let split='';const items=(vague?object:object.replace(/^[A-Za-z]+\s+/,'')).split(/\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+(?=[a-z]+\s+[a-z]+,)/i).map(s=>s.trim()).filter(Boolean);
+if(items.length>=3&&r.findings.some(f=>f.crit==='Focused scope')){const k=items[0].lastIndexOf(' of '),lead=k>0?items[0].slice(0,k+4):'',first=k>0?items[0].slice(k+4):items[0],topics=[first].concat(items.slice(1)),groups=[];for(let i=0;i<topics.length;i+=3)groups.push(topics.slice(i,i+3));
+split='<p><strong>Too many topics for one outcome.</strong> Split it, one assessable action each, for example:</p><ol>'+groups.slice(0,4).map((g,i)=>'<li>'+esc(verbs+' '+lead+g.join(', ')+' [context or condition]'+tail)+'</li>').join('')+'</ol>';}
+const EX=r.type==='PLO'?['Perform problem solving in academic and industrial environments.','Kennedy (2006), Table 3.7, a programme outcome example (p. 52-53)']:r.framework==='dental'?['Examine a patient extra-orally and intra-orally.','Kennedy (2006), Table 3.3, a restorative dentistry module (p. 46-47)']:['Students can safely and efficiently operate standard environmental health laboratory equipment.','Schoepp (2019), Table 2, an example the author rated good (p. 617)'];
+const ex='<p class="mute"><strong>Published example that meets the guidance:</strong> '+esc(EX[0])+' ('+esc(EX[1])+')</p>';
+return '<div class="sugg"><strong>Template to adapt (not a finished outcome):</strong><br>'+esc(vague?verbs+' '+(object||'[content]')+' [context or condition]'+tail:'[one action verb] [specific content] [context or condition]'+tail)+split+ex+'</div>';}
 function gauge(bands,at,left,right,label){const pt=(p,r)=>{const a=Math.PI*(1-p);return (200+r*Math.cos(a)).toFixed(1)+' '+(200-r*Math.sin(a)).toFixed(1);};
 const arc=(a,b,R,r)=>'M'+pt(a,R)+' A'+R+' '+R+' 0 0 1 '+pt(b,R)+' L'+pt(b,r)+' A'+r+' '+r+' 0 0 0 '+pt(a,r)+'Z';
 const body=bands.map(b=>{const m=(b.from+b.to)/2,rot=(m*180-90).toFixed(1),xy=pt(m,150).split(' ');
